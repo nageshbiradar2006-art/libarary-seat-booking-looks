@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library Seat Booking System | RLJIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">RLJIT Library Seat Booking</h1>
+          <p class="brand-sub">Dept. of CS&amp;E • Online Seat Reservation</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-view="book-view">Book a Seat</button>
+        <button class="nav-tab" data-view="bookings-view">
+          My Bookings
+          <span class="badge-count" id="my-bookings-count">0</span>
+        </button>
+        <button class="nav-tab" data-view="admin-view">Admin Panel</button>
+      </nav>
+
+      <div class="user-area">
+        <div class="user-pill" id="user-display">
+          <span class="user-avatar" id="user-avatar">N</span>
+          <div class="user-meta">
+            <span class="user-name" id="user-name">Nageshwar</span>
+            <span class="user-id" id="user-usn">1RL24CS082</span>
+          </div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="open-auth-btn">Switch / Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Toast / Status Notification Banner -->
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite">
+      <span id="status-banner-badge" class="status-pill">Confirmed</span>
+      <span id="status-banner-text"></span>
+      <button class="status-close" id="status-close-btn" aria-label="Dismiss notification">&times;</button>
+    </div>
+
+    <!-- VIEW 1: BOOK A SEAT -->
+    <section id="book-view" class="view active">
+      <section class="hero-strip">
+        <div>
+          <h2>Reserve Your Study Seat Online</h2>
+          <p>Check real-time seat availability by date and time slot, avoid clashes, and check in within 15 minutes.</p>
+        </div>
+        <div class="quick-stats">
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-available">0</span>
+            <span class="stat-label">Available</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-booked">0</span>
+            <span class="stat-label">Booked</span>
+          </div>
+          <div class="stat-chip">
+            <span class="stat-num" id="stat-occupied">0</span>
+            <span class="stat-label">Occupied</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="card filter-bar" aria-label="Booking filters">
+        <div class="filter-group">
+          <label for="booking-date">Date</label>
+          <input type="date" id="booking-date" />
+        </div>
+        <div class="filter-group">
+          <label for="booking-slot">Time Slot</label>
+          <select id="booking-slot">
+            <option value="08:00 - 10:00">08:00 AM - 10:00 AM</option>
+            <option value="10:00 - 12:00" selected>10:00 AM - 12:00 PM</option>
+            <option value="12:00 - 14:00">12:00 PM - 02:00 PM</option>
+            <option value="14:00 - 16:00">02:00 PM - 04:00 PM</option>
+            <option value="16:00 - 18:00">04:00 PM - 06:00 PM</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="zone-filter">Reading Zone</label>
+          <select id="zone-filter">
+            <option value="all">All Zones (24 Seats)</option>
+            <option value="Quiet Study">Quiet Study (Row A)</option>
+            <option value="Power & Tech">Power &amp; Laptop Zone (Row B)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Seat Map + Booking Panel -->
+      <div class="booking-grid">
+        <section class="card seat-map-card">
+          <div class="card-header">
+            <div>
+              <h3>Live Library Seat Map</h3>
+              <p class="muted" id="map-subtitle">Click an available seat to select it for booking</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="dot dot-available"></span>Available</span>
+              <span class="legend-item"><span class="dot dot-selected"></span>Selected</span>
+              <span class="legend-item"><span class="dot dot-booked"></span>Booked</span>
+              <span class="legend-item"><span class="dot dot-occupied"></span>Occupied</span>
+              <span class="legend-item"><span class="dot dot-maintenance"></span>Disabled</span>
+            </div>
+          </div>
+
+          <div class="hall-front">Librarian Desk &amp; Entrance</div>
+
+          <div id="seat-map-container" class="seat-map-container">
+            <!-- Seats rendered dynamically by app.js -->
+          </div>
+        </section>
+
+        <aside class="card booking-summary-card">
+          <h3>Booking Summary</h3>
+          <div id="no-seat-selected" class="empty-selection">
+            <div class="empty-icon" aria-hidden="true">🪑</div>
+            <p>Select any <strong>Available</strong> seat on the map to review and confirm your booking.</p>
+          </div>
+
+          <div id="seat-details-panel" class="seat-details hidden">
+            <div class="selected-seat-badge">
+              <span class="seat-code" id="summary-seat-id">A12</span>
+              <div>
+                <div class="seat-zone" id="summary-seat-zone">Quiet Study</div>
+                <div class="seat-features" id="summary-seat-features">Window • Power Outlet</div>
+              </div>
+            </div>
+
+            <dl class="summary-list">
+              <div>
+                <dt>Student</dt>
+                <dd id="summary-student">Nageshwar (1RL24CS082)</dd>
+              </div>
+              <div>
+                <dt>Date</dt>
+                <dd id="summary-date">-</dd>
+              </div>
+              <div>
+                <dt>Time Slot</dt>
+                <dd id="summary-slot">10:00 AM - 12:00 PM</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd id="summary-status">Available</dd>
+              </div>
+            </dl>
+
+            <div class="rule-note">
+              <strong>Auto-Release Rule:</strong> Please check in within 15 minutes of the slot start time, or your seat will be automatically released for others.
+            </div>
+
+            <button class="btn btn-primary btn-full" id="confirm-booking-btn">Confirm Seat Booking</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MY BOOKINGS -->
+    <section id="bookings-view" class="view">
+      <div class="section-head">
+        <div>
+          <h2>My Reservations &amp; Check-In</h2>
+          <p class="muted">Check in on arrival, change/cancel a booking, or test the 15-minute auto-release rule.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="go-to-book-btn">+ Book Another Seat</button>
+      </div>
+
+      <div id="my-bookings-list" class="bookings-list">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: ADMIN / LIBRARIAN PANEL -->
+    <section id="admin-view" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Librarian Admin Panel</h2>
+          <p class="muted">Monitor usage reports, prevent unclaimed hoarding, and manage library seats.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="reset-demo-btn">Reset Demo Data</button>
+      </div>
+
+      <div class="admin-metrics">
+        <div class="card metric-card">
+          <span class="metric-label">Total Library Seats</span>
+          <strong class="metric-value" id="admin-total-seats">24</strong>
+        </div>
+        <div class="card metric-card">
+          <span class="metric-label">Active Bookings</span>
+          <strong class="metric-value" id="admin-active-bookings">0</strong>
+        </div>
+        <div class="card metric-card">
+          <span class="metric-label">Checked-In Students</span>
+          <strong class="metric-value" id="admin-checked-in">0</strong>
+        </div>
+        <div class="card metric-card">
+          <span class="metric-label">Auto-Released / Cancelled</span>
+          <strong class="metric-value" id="admin-released">0</strong>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <section class="card">
+          <h3>Peak Hours Usage Report</h3>
+          <p class="muted small">Bookings distribution across today's time slots</p>
+          <div id="usage-chart" class="usage-chart">
+            <!-- Bars rendered by app.js -->
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Seat Maintenance Control</h3>
+          <p class="muted small">Click any seat to toggle Available / Disabled for maintenance</p>
+          <div id="admin-seat-toggles" class="admin-seat-toggles">
+            <!-- Rendered by app.js -->
+          </div>
+        </section>
+      </div>
+
+      <section class="card table-card">
+        <div class="card-header">
+          <h3>All Booking Records</h3>
+          <input type="search" id="admin-search" class="search-input" placeholder="Search by student, USN, or seat..." />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>Seat</th>
+                <th>Student (USN)</th>
+                <th>Date</th>
+                <th>Time Slot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-bookings-tbody">
+              <!-- Rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>Library Seat Booking System</strong> • Mini Project [BCS586] • R. L. Jalappa Institute of Technology</span>
+      <span>Guidance: Ms. M S Rekha • Team: Mohammed Farhan.A, Mohamed Suhaib.Z, Nageshwar, Nivas</span>
+    </div>
+  </footer>
+
+  <!-- Login / Registration Modal -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" id="auth-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="auth-modal-title">Student Login / Register</h3>
+        <button class="modal-close" id="close-auth-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="quick-users">
+        <p class="muted small">Quick Demo Sign-In:</p>
+        <div class="quick-user-chips">
+          <button type="button" class="chip-btn" data-name="Nageshwar" data-usn="1RL24CS082">Nageshwar (082)</button>
+          <button type="button" class="chip-btn" data-name="Mohammed Farhan.A" data-usn="1RL24CS075">Farhan (075)</button>
+          <button type="button" class="chip-btn" data-name="Mohamed Suhaib.Z" data-usn="1RL24CS074">Suhaib (074)</button>
+          <button type="button" class="chip-btn" data-name="Nivas" data-usn="1RL24CS083">Nivas</button>
+        </div>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="form-field">
+          <label for="auth-name">Student Name</label>
+          <input type="text" id="auth-name" placeholder="Enter your full name" required />
+        </div>
+        <div class="form-field">
+          <label for="auth-usn">College USN / ID</label>
+          <input type="text" id="auth-usn" placeholder="e.g. 1RL24CS082" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Continue to Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
